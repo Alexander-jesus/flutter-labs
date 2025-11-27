@@ -2,8 +2,18 @@ import 'package:flutter/material.dart';
 import 'game_state.dart';
 import 'category_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  void _resetStatistics() async {
+    await GameState.resetStats();
+    setState(() {}); // Перерисовываем экран
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,6 +21,13 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Виселица'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _resetStatistics,
+            tooltip: 'Сбросить статистику',
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -23,9 +40,12 @@ class HomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    Text(
+                    const Text(
                       'Статистика',
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -81,7 +101,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            // Дополнительная информация
+            // Дополнительная информация (без системы разрядов)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16.0),

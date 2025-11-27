@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'home_screen.dart';
+import 'game_state.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Инициализируем состояние
+  await GameState.init();
+  
   runApp(const HangmanApp());
 }
 

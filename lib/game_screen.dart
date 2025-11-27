@@ -15,9 +15,16 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   int mistakes = 0;
-  final int maxMistakes = 6; // Изменил с 9 на 6
+  final int maxMistakes = 6;
   List<String> usedLetters = [];
-  String currentWord = 'ПРИМЕР'; // Заглушка для демонстрации
+  late String currentWord;
+
+  @override
+  void initState() {
+    super.initState();
+    // Генерируем случайное слово при создании экрана
+    currentWord = getRandomWord(widget.category.name);
+  }
 
   void onLetterPressed(String letter) {
     if (usedLetters.contains(letter)) return;
@@ -26,7 +33,10 @@ class _GameScreenState extends State<GameScreen> {
       usedLetters.add(letter);
       
       // Проверяем, есть ли буква в слове
-      if (!currentWord.toLowerCase().contains(letter.toLowerCase())) {
+      final letterLower = letter.toLowerCase();
+      final wordLower = currentWord.toLowerCase();
+      
+      if (!wordLower.contains(letterLower)) {
         mistakes++;
       }
       
@@ -52,10 +62,9 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   bool _isWordGuessed() {
-    // Слово угадано, если все буквы есть в usedLetters
     for (int i = 0; i < currentWord.length; i++) {
       String char = currentWord[i].toLowerCase();
-      if (char == ' ') continue; // Пропускаем пробелы
+      if (char == ' ') continue;
       if (!usedLetters.contains(char)) {
         return false;
       }
@@ -70,15 +79,31 @@ class _GameScreenState extends State<GameScreen> {
     }).join(' ');
   }
 
+  // Функция для сброса игры
+  void _resetGame() {
+    setState(() {
+      mistakes = 0;
+      usedLetters = [];
+      currentWord = getRandomWord(widget.category.name);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.category.name),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _resetGame,
+            tooltip: 'Новая игра',
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -89,10 +114,10 @@ class _GameScreenState extends State<GameScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Жизни: ${maxMistakes - mistakes}/$maxMistakes', // Теперь показывает 6/6
+                  'Жизни: ${maxMistakes - mistakes}/$maxMistakes',
                   style: TextStyle(
                     fontSize: 18,
-                    color: mistakes > 3 ? Colors.red : Colors.black, // Изменил порог для красного цвета
+                    color: mistakes > 3 ? Colors.red : Colors.black,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -107,7 +132,7 @@ class _GameScreenState extends State<GameScreen> {
             // Рисунок виселицы
             Expanded(
               flex: 2,
-              child: HangmanDrawing(mistakes: mistakes, maxMistakes: maxMistakes), // Добавил maxMistakes
+              child: HangmanDrawing(mistakes: mistakes, maxMistakes: maxMistakes),
             ),
             
             const SizedBox(height: 20),
@@ -135,6 +160,26 @@ class _GameScreenState extends State<GameScreen> {
             ),
           ],
         ),
+      ),
+      // BottomNavigationBar для навигации
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Главная',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.refresh),
+            label: 'Новая игра',
+          ),
+        ],
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.pop(context);
+          } else if (index == 1) {
+            _resetGame();
+          }
+        },
       ),
     );
   }
