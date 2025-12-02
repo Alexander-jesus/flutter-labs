@@ -23,7 +23,24 @@ class _GameScreenState extends State<GameScreen> {
   void initState() {
     super.initState();
     // Генерируем случайное слово при создании экрана
-    currentWord = getRandomWord(widget.category.name);
+    _loadRandomWord();
+  }
+
+  // Асинхронный метод для загрузки слова
+  Future<void> _loadRandomWord() async {
+    try {
+      // Используем GameState для получения случайного слова
+      final word = await GameState.getRandomWord(widget.category.name);
+      setState(() {
+        currentWord = word;
+      });
+    } catch (e) {
+      print('Ошибка при загрузке слова: $e');
+      // Fallback слово
+      setState(() {
+        currentWord = 'СЛОВО';
+      });
+    }
   }
 
   void onLetterPressed(String letter) {
@@ -80,12 +97,23 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   // Функция для сброса игры
-  void _resetGame() {
-    setState(() {
-      mistakes = 0;
-      usedLetters = [];
-      currentWord = getRandomWord(widget.category.name);
-    });
+  Future<void> _resetGame() async {
+    try {
+      // Загружаем новое слово
+      final word = await GameState.getRandomWord(widget.category.name);
+      setState(() {
+        mistakes = 0;
+        usedLetters = [];
+        currentWord = word;
+      });
+    } catch (e) {
+      print('Ошибка при сбросе игры: $e');
+      setState(() {
+        mistakes = 0;
+        usedLetters = [];
+        currentWord = 'СЛОВО';
+      });
+    }
   }
 
   @override

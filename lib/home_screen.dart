@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'game_state.dart';
+import 'joke_widget.dart';
 import 'category_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -10,10 +11,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  void _resetStatistics() async {
-    await GameState.resetStats();
-    setState(() {}); // Перерисовываем экран
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,19 +18,50 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Виселица'),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _resetStatistics,
-            tooltip: 'Сбросить статистику',
-          ),
-        ],
       ),
-      body: Padding(
+      body: SingleChildScrollView( // ← Главный скролл для всего экрана
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Раскрывающиеся правила игры (ПЕРВЫМИ - раскрываются ВВЕРХ)
+            Card(
+              child: ExpansionTile(
+                leading: const Icon(Icons.help_outline, color: Colors.blue),
+                title: const Text(
+                  'Правила игры',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                initiallyExpanded: false, // Свернуто по умолчанию
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildRuleItem('🎯 Угадайте слово по буквам'),
+                        _buildRuleItem('❤️ У вас есть 6 попыток'),
+                        _buildRuleItem('📚 Выбирайте категории для разнообразия'),
+                        _buildRuleItem('⌨️ Используйте виртуальную клавиатуру'),
+                        _buildRuleItem('🏆 Повышайте разряд с победами'),
+                        _buildRuleItem('📊 Статистика сохраняется автоматически'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+            
+            // Виджет с анекдотами
+            const JokeWidget(),
+            
+            const SizedBox(height: 16),
+            
             // Статистика
             Card(
               child: Padding(
@@ -83,7 +111,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            
+            const SizedBox(height: 16),
+            
             // Кнопка начала игры
             ElevatedButton(
               onPressed: () {
@@ -100,28 +130,54 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontSize: 18),
               ),
             ),
+
+            // Дополнительная информация (в самом низу)
             const SizedBox(height: 16),
-            // Дополнительная информация (без системы разрядов)
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(12.0),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Правила игры:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    const Text(
+                      '💡 Совет',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange,
+                      ),
                     ),
-                    SizedBox(height: 8),
-                    Text('• Угадайте слово по буквам'),
-                    Text('• У вас есть 6 попыток'),
-                    Text('• Выбирайте категории для разнообразия'),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Начинайте с частых букв: А, Е, И, О, К, Н, С, Т',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey[600],
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildRuleItem(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+        ],
       ),
     );
   }

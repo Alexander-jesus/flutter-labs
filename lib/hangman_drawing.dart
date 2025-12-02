@@ -7,7 +7,7 @@ class HangmanDrawing extends StatelessWidget {
   const HangmanDrawing({
     super.key, 
     required this.mistakes,
-    this.maxMistakes = 6 // Добавил параметр с значением по умолчанию 6
+    this.maxMistakes = 6 
   });
 
   @override
@@ -54,8 +54,7 @@ class HangmanPainter extends CustomPainter {
       paint,
     );
 
-    // Постепенное рисование человечка в зависимости от ошибок
-    // Теперь каждая ошибка = 1 часть из 6
+    // Постепенное рисование человечка
     if (mistakes >= 1) {
       // Голова
       canvas.drawCircle(

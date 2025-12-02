@@ -1,42 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
+import 'storage_service.dart';
+import 'database_helper.dart'; 
 
 class GameState {
   static int _guessedWords = 0;
   static String _currentRank = 'Рядовой';
+  static final StorageService _storage = StorageService();
+  static final DatabaseHelper _dbHelper = DatabaseHelper(); // Создаем экземпляр
   
   static int get guessedWords => _guessedWords;
   static String get currentRank => _currentRank;
   
-  // Инициализация из SharedPreferences
+  // Инициализация из локального хранилища
   static Future<void> init() async {
-    final prefs = await SharedPreferences.getInstance();
-    _guessedWords = prefs.getInt('guessedWords') ?? 0;
+    final stats = await _storage.loadGameStats();
+    _guessedWords = stats['guessedWords'];
+    _currentRank = stats['currentRank'];
     _updateRank();
   }
   
   static Future<void> incrementWins() async {
     _guessedWords++;
     _updateRank();
-    
-    // Сохраняем в SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('guessedWords', _guessedWords);
+    await _storage.saveGameStats(_guessedWords, _currentRank);
   }
   
   static Future<void> resetStats() async {
     _guessedWords = 0;
     _currentRank = 'Рядовой';
-    
-    // Сохраняем в SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('guessedWords', _guessedWords);
+    await _storage.resetStats();
   }
   
   static void _updateRank() {
-    if (_guessedWords >= 200) {
-      _currentRank = 'Капитан';      
+    if (_guessedWords >= 2500) {
+      _currentRank = 'Генералиссимус';   
+    } else if (_guessedWords >= 1500) {
+      _currentRank = 'Маршал';  
+    } else if (_guessedWords >= 1000) {
+      _currentRank = 'Генерал';  
+    } else if (_guessedWords >= 675) {
+      _currentRank = 'Полковник';     
+    } else if (_guessedWords >= 450) {
+      _currentRank = 'Подполковник';   
+    } else if (_guessedWords >= 300) {
+      _currentRank = 'Майор';   
+    } else if (_guessedWords >= 180) {
+      _currentRank = 'Капитан';  
     } else if (_guessedWords >= 100) {
       _currentRank = 'Лейтенант';  
     } else if (_guessedWords >= 50) {
@@ -50,6 +59,45 @@ class GameState {
     } else {
       _currentRank = 'Рядовой';
     }
+  }
+
+  static Future<String> getRandomWord(String category) async {
+    print('=== ПОЛУЧЕНИЕ СЛОВА ИЗ БД ДЛЯ КАТЕГОРИИ: $category ===');
+    
+    try {
+      // 1. Получаем ID категории из БД
+      final categoryId = await _dbHelper.getCategoryIdByName(category);
+      print('ID категории из БД: $categoryId');
+      
+      // 2. Получаем случайное слово из БД
+      final word = await _dbHelper.getRandomWordByCategory(categoryId);
+      print('СЛОВО ИЗ БД: $word');
+      print('=========================================');
+      
+      return word;
+    } catch (e) {
+      print('ОШИБКА БД: $e');
+      print('Используем fallback');
+      print('=========================================');
+      // Только в случае ошибки используем fallback
+      return _getFallbackWord(category);
+    }
+  }
+
+  // Fallback словарь на случай ошибок БД (только 1 слово на категорию)
+  static String _getFallbackWord(String category) {
+    final Map<String, String> fallbackWords = {
+      'Без категории': 'ПРИМЕР',
+      'Животные': 'КОШКА',
+      'Города': 'МОСКВА',
+      'Страны': 'РОССИЯ',
+      'Еда': 'ПИЦЦА',
+      'Фильмы': 'ИЗГОЙ',
+      'Сериалы': 'МОЛОДЕЖКА',
+      'Профессии': 'ВРАЧ',
+    };
+    
+    return fallbackWords[category] ?? 'СЛОВО';
   }
 }
 
@@ -70,20 +118,3 @@ final List<Category> categories = [
   const Category(name: 'Сериалы', icon: Icons.tv),
   const Category(name: 'Профессии', icon: Icons.work),
 ];
-
-final Map<String, List<String>> wordDictionary = {
-  'Без категории': ['ПРИМЕР', 'ТЕСТ', 'ПРОГРАММА', 'ФЛАТТЕР', 'ДAРT'],
-  'Животные': ['КОШКА', 'СОБАКА', 'ЛЕВ', 'ТИГР', 'СЛОН', 'ЗЕБРА'],
-  'Города': ['МОСКВА', 'ПАРИЖ', 'ЛОНДОН', 'ТОКИО', 'БЕРЛИН'],
-  'Страны': ['РОССИЯ', 'ФРАНЦИЯ', 'ГЕРМАНИЯ', 'ЯПОНИЯ', 'КАНАДА'],
-  'Еда': ['ПИЦЦА', 'СУШИ', 'БУРГЕР', 'САЛАТ', 'СУП'],
-  'Фильмы': ['ИЗГОЙ', 'ТИТАНИК', 'ЗНАМЕНИЕ', 'ВРЕМЯ', 'ТЕРМИНАЛ'],
-  'Сериалы': ['МОЛОДЕЖКА', 'КУХНЯ', 'ВОРОНИНЫ', 'КАДЕТСТВО', 'СОЛДАТЫ'],
-  'Профессии': ['ВРАЧ', 'УЧИТЕЛЬ', 'ПРОГРАММИСТ', 'ИНЖЕНЕР', 'ПОВАР'],
-};
-
-String getRandomWord(String category) {
-  final words = wordDictionary[category] ?? ['СЛОВО'];
-  final random = DateTime.now().millisecondsSinceEpoch % words.length;
-  return words[random];
-}

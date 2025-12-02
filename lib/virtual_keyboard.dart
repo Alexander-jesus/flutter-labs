@@ -5,7 +5,6 @@ class VirtualKeyboard extends StatelessWidget {
   final Function(String) onLetterPressed;
   final int mistakes;
 
-  // УБРАТЬ const отсюда
   VirtualKeyboard({
     super.key,
     required this.usedLetters,
@@ -13,7 +12,6 @@ class VirtualKeyboard extends StatelessWidget {
     required this.mistakes,
   });
 
-  // Сделать поля final но НЕ const
   final List<String> firstRow = 'ЙЦУКЕНГШЩЗХЪ'.split('');
   final List<String> secondRow = 'ФЫВАПРОЛДЖЭ'.split('');
   final List<String> thirdRow = 'ЯЧСМИТЬБЮ'.split('');
